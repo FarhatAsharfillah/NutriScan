@@ -1,15 +1,27 @@
 const multer = require('multer');
-const path = require('path');
 
-// Gunakan memoryStorage agar file disimpan di buffer RAM, BUKAN di folder fisik
+// Ide temanmu: Daftar MIME type yang didukung (termasuk HEIC/HEIF)
+const MIME_TO_EXT = {
+  'image/jpeg': '.jpg',
+  'image/jpg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+  'image/heic': '.heic',
+  'image/heif': '.heif'
+};
+
+// KITA TETAP GUNAKAN memoryStorage agar aman di Render dan kompatibel dengan scanController
 const storage = multer.memoryStorage();
 
 const fileFilter = (req, file, cb) => {
-  const allowedMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
-  if (allowedMimes.includes(file.mimetype)) {
+  // Validasi berdasarkan daftar MIME dari temanmu
+  if (Object.prototype.hasOwnProperty.call(MIME_TO_EXT, file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error('Format file tidak didukung. Gunakan JPG, PNG, atau WEBP.'), false);
+    cb(
+      new Error('Format file tidak didukung. Gunakan JPG, PNG, WEBP, atau HEIC/HEIF.'),
+      false
+    );
   }
 };
 
