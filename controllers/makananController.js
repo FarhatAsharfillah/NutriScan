@@ -77,7 +77,8 @@ async function scanMakananForFrontend(req, res) {
         const luas = hitungLuasArea(deteksi.box);
         const defaultGram = Number(ref.default_gram) || 100;
         const rawGram = luas > 0 ? (luas / PIKSEL_SATU_PORSI) * defaultGram : defaultGram;
-        const estimasiGram = Math.max(10, Math.min(2000, Math.round(rawGram)));
+        const maxGram = Math.min(600, Math.max(50, Math.round(defaultGram * 3)));
+        const estimasiGram = Math.max(10, Math.min(maxGram, Math.round(rawGram)));
 
         return {
           makanan_id: ref.id,
