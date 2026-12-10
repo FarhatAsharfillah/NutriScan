@@ -4,6 +4,9 @@ require('dotenv').config();
 
 const db = require('./config/db');
 const scanRoutes = require('./routes/scanRoutes');
+const authRoutes = require('./routes/authRoutes');
+const makananRoutes = require('./routes/makananRoutes');
+const logRoutes = require('./routes/logRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -30,6 +33,9 @@ app.get('/', async (req, res) => {
 });
 
 app.use('/api/scan', scanRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/makanan', makananRoutes);
+app.use('/api/log-konsumsi', logRoutes);
 
 // Error handler untuk multer / general error
 app.use((err, req, res, next) => {
