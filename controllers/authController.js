@@ -39,6 +39,17 @@ function toPositiveNumberOrNull(val) {
   return Number.isFinite(num) && num > 0 ? num : null;
 }
 
+function validatePasswordFormat(password) {
+  const str = String(password || '');
+  if (str.length < 6) {
+    return 'Kata sandi minimal 6 karakter.';
+  }
+  if (!/[A-Za-z]/.test(str) || !/\d/.test(str)) {
+    return 'Kata sandi harus mengandung kombinasi huruf dan angka (tidak boleh hanya simbol).';
+  }
+  return null;
+}
+
 // POST /api/auth/register
 async function register(req, res) {
   try {
@@ -60,10 +71,11 @@ async function register(req, res) {
       });
     }
 
-    if (String(password).length < 6) {
+    const passwordError = validatePasswordFormat(password);
+    if (passwordError) {
       return res.status(400).json({
         success: false,
-        message: 'Password minimal 6 karakter.'
+        message: passwordError
       });
     }
 
@@ -262,6 +274,71 @@ async function updateProfile(req, res) {
   }
 }
 
+// PUT /api/auth/password
+async function changePassword(req, res) {
+  try {
+    const oldPassword = req.body.oldPassword ?? req.body.old_password ?? '';
+    const newPassword = req.body.newPassword ?? req.body.new_password ?? '';
+
+    if (!oldPassword || !newPassword) {
+      return res.status(400).json({
+        success: false,
+        message: 'Kata sandi lama dan kata sandi baru wajib diisi.'
+      });
+    }
+
+    const passwordError = validatePasswordFormat(newPassword);
+    if (passwordError) {
+      return res.status(400).json({
+        success: false,
+        message: passwordError
+      });
+    }
+
+    const [rows] = await db.query('SELECT id, password FROM users WHERE id = ?', [req.user.id]);
+    if (rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'Pengguna tidak ditemukan.'
+      });
+    }
+
+    const userRow = rows[0];
+    const isOldMatch = await bcrypt.compare(String(oldPassword), userRow.password);
+    if (!isOldMatch) {
+      return res.status(400).json({
+        success: false,
+        message: 'Kata sandi lama tidak sesuai.'
+      });
+    }
+
+    const isSameAsOld =
+      String(oldPassword) === String(newPassword) ||
+      (await bcrypt.compare(String(newPassword), userRow.password));
+    if (isSameAsOld) {
+      return res.status(400).json({
+        success: false,
+        message: 'Kata sandi baru tidak boleh sama dengan kata sandi lama.'
+      });
+    }
+
+    const hashedNewPassword = await bcrypt.hash(String(newPassword), 10);
+    await db.query('UPDATE users SET password = ? WHERE id = ?', [hashedNewPassword, req.user.id]);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Kata sandi berhasil diperbarui.'
+    });
+  } catch (error) {
+    console.error('Error changePassword:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Gagal memperbarui kata sandi.',
+      error: error.message
+    });
+  }
+}
+
 // POST /api/auth/sync-guest-data
 async function syncGuestData(req, res) {
   try {
@@ -304,5 +381,6 @@ module.exports = {
   login,
   getMe,
   updateProfile,
+  changePassword,
   syncGuestData
 };

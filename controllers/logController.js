@@ -179,6 +179,29 @@ async function getLogsByRange(req, res) {
   }
 }
 
+// DELETE /api/log-konsumsi (hapus seluruh riwayat user yang login)
+async function deleteAllLogs(req, res) {
+  try {
+    const [result] = await db.query(
+      'DELETE FROM log_konsumsi WHERE user_id = ?',
+      [req.user.id]
+    );
+
+    return res.status(200).json({
+      success: true,
+      deleted: result.affectedRows,
+      message: 'Seluruh riwayat konsumsi berhasil dihapus.'
+    });
+  } catch (error) {
+    console.error('Error deleteAllLogs:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Gagal menghapus seluruh riwayat konsumsi.',
+      error: error.message
+    });
+  }
+}
+
 // DELETE /api/log-konsumsi/:id
 async function deleteLog(req, res) {
   try {
@@ -220,5 +243,6 @@ module.exports = {
   createLog,
   getDailyLogs,
   getLogsByRange,
+  deleteAllLogs,
   deleteLog
 };

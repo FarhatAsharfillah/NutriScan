@@ -6,6 +6,7 @@ const {
   login,
   getMe,
   updateProfile,
+  changePassword,
   syncGuestData
 } = require('../controllers/authController');
 
@@ -13,6 +14,7 @@ router.post('/register', register);
 router.post('/login', login);
 router.get('/me', verifyToken, getMe);
 router.put('/profile', verifyToken, updateProfile);
+router.put('/password', verifyToken, changePassword);
 router.post('/sync-guest-data', verifyToken, syncGuestData);
 
 module.exports = router;
