@@ -142,9 +142,10 @@ async function login(req, res) {
     const cleanEmail = String(email).trim().toLowerCase();
     const [rows] = await db.query('SELECT * FROM users WHERE email = ?', [cleanEmail]);
     if (rows.length === 0) {
-      return res.status(401).json({
+      return res.status(404).json({
         success: false,
-        message: 'Email atau password salah.'
+        code: 'EMAIL_NOT_FOUND',
+        message: 'Email belum terdaftar.'
       });
     }
 
@@ -153,7 +154,8 @@ async function login(req, res) {
     if (!isMatch) {
       return res.status(401).json({
         success: false,
-        message: 'Email atau password salah.'
+        code: 'INVALID_PASSWORD',
+        message: 'Password yang Anda masukkan salah.'
       });
     }
 
